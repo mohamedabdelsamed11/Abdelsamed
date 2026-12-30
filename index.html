@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABDELSAMED | محمد عبدالصمد - بطاقة تواصل رقمية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            300: '#F2D06B',
+                            400: '#D4AF37',
+                            500: '#B8962E',
+                            600: '#997B22',
+                        },
+                        obsidian: '#0A0A0B',
+                        charcoal: '#141416',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* خلفية رخام داكن فاخرة مع إضاءة ذهبية خفيفة */
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #080809;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.03) 0%, transparent 35%),
+                radial-gradient(circle at 15% 75%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
+                linear-gradient(125deg, #0b0b0c 0%, #141416 48%, #0a0a0b 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* تأثير رخامي ناعم */
+        .marble-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.22;
+            background-image: repeating-linear-gradient(
+                115deg,
+                transparent 0px,
+                transparent 48px,
+                rgba(255, 255, 255, 0.02) 49px,
+                rgba(212, 175, 55, 0.04) 50px,
+                transparent 51px
+            );
+            z-index: 0;
+        }
+
+        /* تأثير الزجاج الداكن للبطاقة والأزرار */
+        .glass-card {
+            background: rgba(18, 18, 21, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .action-btn {
+            background: linear-gradient(145deg, rgba(28, 28, 32, 0.9), rgba(19, 19, 22, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .action-btn:hover {
+            border-color: rgba(212, 175, 55, 0.55);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(212, 175, 55, 0.12);
+        }
+
+        .action-btn:active {
+            transform: scale(0.985);
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #E5C158 0%, #D4AF37 50%, #B38D24 100%);
+            color: #09090B;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.28);
+            transition: all 0.25s ease;
+        }
+
+        .gold-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .gold-btn:active {
+            transform: scale(0.985);
+        }
+
+        .gold-ring {
+            background: linear-gradient(135deg, #F2D06B, #997B22, #D4AF37);
+            padding: 3px;
+        }
+
+        /* تنسيق QR */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+
+        /* حركة ناعمة للظهور */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.55s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+    <!-- طبقة الخلفية الرخامية -->
+    <div class="marble-overlay"></div>
+
+    <!-- رسالة الإشعارات (بديل alert) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden bg-charcoal border border-gold-400/50 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-semibold flex items-center gap-2 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-gold-400"></i>
+        <span id="toast-message">تم التنفيذ بنجاح</span>
+    </div>
+
+    <!-- الحاوية الرئيسية -->
+    <main class="relative z-10 w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 animate-fade-in my-4">
+        
+        <!-- شريط علوي (زر التعديل + زر المشاركة) -->
+        <div class="flex items-center justify-between mb-6">
+            <button onclick="openEditModal()" class="flex items-center gap-2 text-xs font-semibold text-neutral-300 hover:text-gold-300 bg-white/5 hover:bg-white/10 border border-white/10 px-3.5 py-2 rounded-full transition">
+                <i class="fa-solid fa-pen-to-square text-gold-400"></i>
+                <span>تعديل البيانات</span>
+            </button>
+            <button onclick="copyPageLink()" class="flex items-center gap-2 text-xs font-semibold text-neutral-300 hover:text-gold-300 bg-white/5 hover:bg-white/10 border border-white/10 px-3.5 py-2 rounded-full transition">
+                <i class="fa-solid fa-link text-gold-400"></i>
+                <span>نسخ الرابط</span>
+            </button>
+        </div>
+
+        <!-- قسم الملف الشخصي -->
+        <header class="flex flex-col items-center text-center mb-7">
+            <div class="gold-ring rounded-full mb-4 shadow-xl">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-obsidian overflow-hidden flex items-center justify-center relative">
+                    <span id="avatar-initials" class="font-inter text-3xl sm:text-4xl font-bold text-gold-400 tracking-wider">AS</span>
+                </div>
+            </div>
+
+            <h1 id="display-brand" class="font-inter text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white mb-1">
+                ABDELSAMED
+            </h1>
+            <h2 id="display-name" class="text-lg font-bold text-gold-300 mb-2">
+                محمد عبدالصمد
+            </h2>
+            <p id="display-subtitle" class="text-sm text-neutral-300/90 max-w-xs leading-relaxed">
+                أهلاً بك! اختر وسيلة التواصل المناسبة لك أو احفظ رقمي مباشرة على هاتفك.
+            </p>
+        </header>
+
+        <!-- أزرار التواصل السريع (اتصال + واتساب) -->
+        <section class="grid grid-cols-2 gap-3 mb-4">
+            <a id="link-call" href="tel:01200071212" class="action-btn rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 text-center group">
+                <div class="w-11 h-11 rounded-full bg-gold-400/15 border border-gold-400/30 flex items-center justify-center text-gold-400 group-hover:bg-gold-400 group-hover:text-obsidian transition">
+                    <i class="fa-solid fa-phone text-lg"></i>
+                </div>
+                <span class="text-sm font-bold text-white">اتصال مباشر</span>
+                <span id="display-phone" class="font-inter text-[11px] text-neutral-400 tracking-wide" dir="ltr">01200071212</span>
+            </a>
+
+            <a id="link-whatsapp" href="https://wa.me/201200071212" target="_blank" rel="noopener noreferrer" class="action-btn rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 text-center group">
+                <div class="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                </div>
+                <span class="text-sm font-bold text-white">واتساب</span>
+                <span class="text-[11px] text-neutral-400">مراسلة فورية</span>
+            </a>
+        </section>
+
+        <!-- زر حفظ جهة الاتصال (vCard) -->
+        <button onclick="downloadVCard()" class="gold-btn w-full rounded-2xl py-3.5 px-5 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 mb-6">
+            <i class="fa-solid fa-address-card text-lg"></i>
+            <span>حفظ الرقم في جهات الاتصال (vCard)</span>
+        </button>
+
+        <!-- فاصل -->
+        <div class="flex items-center gap-3 mb-5">
+            <div class="h-px flex-1 bg-gradient-to-l from-gold-400/40 to-transparent"></div>
+            <span class="text-xs font-semibold text-gold-300/90 tracking-wide">حسابات التواصل</span>
+            <div class="h-px flex-1 bg-gradient-to-r from-gold-400/40 to-transparent"></div>
+        </div>
+
+        <!-- روابط السوشيال ميديا -->
+        <section class="flex flex-col gap-3 mb-7">
+            <!-- فيسبوك -->
+            <a id="link-facebook" href="https://facebook.com/" target="_blank" rel="noopener noreferrer" class="action-btn rounded-2xl p-3.5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition">
+                        <i class="fa-brands fa-facebook-f text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-white">فيسبوك</p>
+                        <p class="text-[11px] text-neutral-400">تابعني على Facebook</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-neutral-500 group-hover:text-gold-400 group-hover:-translate-x-1 transition"></i>
+            </a>
+
+            <!-- إنستغرام -->
+            <a id="link-instagram" href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="action-btn rounded-2xl p-3.5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-pink-500/15 border border-pink-500/25 flex items-center justify-center text-pink-400 group-hover:bg-gradient-to-tr group-hover:from-amber-500 group-hover:via-pink-500 group-hover:to-purple-600 group-hover:text-white transition">
+                        <i class="fa-brands fa-instagram text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-white">إنستغرام</p>
+                        <p class="text-[11px] text-neutral-400">تابعني على Instagram</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-neutral-500 group-hover:text-gold-400 group-hover:-translate-x-1 transition"></i>
+            </a>
+
+            <!-- تيك توك -->
+            <a id="link-tiktok" href="https://tiktok.com/" target="_blank" rel="noopener noreferrer" class="action-btn rounded-2xl p-3.5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition">
+                        <i class="fa-brands fa-tiktok text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-white">تيك توك</p>
+                        <p class="text-[11px] text-neutral-400">شاهد الفيديوهات على TikTok</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-neutral-500 group-hover:text-gold-400 group-hover:-translate-x-1 transition"></i>
+            </a>
+
+            <!-- يوتيوب -->
+            <a id="link-youtube" href="https://youtube.com/" target="_blank" rel="noopener noreferrer" class="action-btn rounded-2xl p-3.5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-500 group-hover:bg-red-600 group-hover:text-white transition">
+                        <i class="fa-brands fa-youtube text-lg"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-white">يوتيوب</p>
+                        <p class="text-[11px] text-neutral-400">اشترك في القناة على YouTube</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs text-neutral-500 group-hover:text-gold-400 group-hover:-translate-x-1 transition"></i>
+            </a>
+        </section>
+
+        <!-- قسم رمز QR المدمج -->
+        <section class="bg-black/40 border border-gold-400/20 rounded-2xl p-5 text-center">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-solid fa-qrcode text-gold-400"></i>
+                <h3 class="text-sm font-bold text-white">امسح الكود لفتح البطاقة</h3>
+            </div>
+            
+            <div class="bg-white p-3 rounded-2xl inline-block shadow-lg mb-4">
+                <div id="qrcode"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 justify-center">
+                <button onclick="downloadQR()" class="bg-white/10 hover:bg-gold-400 hover:text-obsidian text-white border border-white/15 rounded-xl py-2.5 px-4 text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>تحميل الـ QR للطباعة</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- تذييل الصفحة -->
+        <footer class="text-center mt-6 text-[11px] text-neutral-500">
+            <p>© <span id="year"></span> <span id="footer-brand" class="text-gold-400/80 font-inter font-semibold">ABDELSAMED</span> — جميع الحقوق محفوظة</p>
+        </footer>
+    </main>
+
+    <!-- نافذة تعديل البيانات (Modal) -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-charcoal border border-gold-400/30 rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-gold-300 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>تعديل بيانات البطاقة</span>
+                </h3>
+                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="edit-form" onsubmit="saveData(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">الاسم بالإنجليزي / البراند</label>
+                    <input type="text" id="input-brand" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none font-inter" dir="ltr">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">الاسم بالعربي</label>
+                    <input type="text" id="input-name" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">الوصف المختصر</label>
+                    <textarea id="input-subtitle" rows="2" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">رقم الهاتف (للاتصال والواتساب)</label>
+                    <input type="tel" id="input-phone" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none font-inter" dir="ltr" placeholder="01200071212">
+                </div>
+
+                <div class="pt-2 border-t border-white/10">
+                    <p class="text-xs font-bold text-gold-400 mb-3">روابط حسابات التواصل</p>
+                    <div class="space-y-3">
+                        <input type="url" id="input-facebook" placeholder="رابط فيسبوك" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none font-inter" dir="ltr">
+                        <input type="url" id="input-instagram" placeholder="رابط إنستغرام" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none font-inter" dir="ltr">
+                        <input type="url" id="input-tiktok" placeholder="رابط تيك توك" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none font-inter" dir="ltr">
+                        <input type="url" id="input-youtube" placeholder="رابط يوتيوب" class="w-full bg-black/50 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-xs text-white outline-none font-inter" dir="ltr">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button type="submit" class="gold-btn flex-1 rounded-xl py-3 text-sm font-bold">
+                        حفظ التعديلات
+                    </button>
+                    <button type="button" onclick="resetDefaults()" class="bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-neutral-300 border border-white/10 rounded-xl px-4 py-3 text-xs font-bold transition">
+                        استعادة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // البيانات الافتراضية
+        const defaultData = {
+            brand: "ABDELSAMED",
+            name: "محمد عبدالصمد",
+            subtitle: "أهلاً بك! اختر وسيلة التواصل المناسبة لك أو احفظ رقمي مباشرة على هاتفك.",
+            phone: "01200071212",
+            facebook: "https://facebook.com/",
+            instagram: "https://instagram.com/",
+            tiktok: "https://tiktok.com/",
+            youtube: "https://youtube.com/"
+        };
+
+        let profileData = { ...defaultData };
+        let qrInstance = null;
+
+        // إظهار رسالة إشعار أنيقة
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // تحميل البيانات المحفوظة في المتصفح
+        function loadProfile() {
+            try {
+                const saved = localStorage.getItem('abdelsamed_card_data');
+                if (saved) {
+                    profileData = { ...defaultData, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error("Error loading data", e);
+            }
+            applyDataToUI();
+        }
+
+        // تطبيق البيانات على واجهة الصفحة
+        function applyDataToUI() {
+            document.getElementById('display-brand').textContent = profileData.brand;
+            document.getElementById('footer-brand').textContent = profileData.brand;
+            document.getElementById('display-name').textContent = profileData.name;
+            document.getElementById('display-subtitle').textContent = profileData.subtitle;
+            document.getElementById('display-phone').textContent = profileData.phone;
+
+            // تحديث الحروف الأولى في الصورة الرمزية
+            const initials = profileData.brand.trim().slice(0, 2).toUpperCase() || "AS";
+            document.getElementById('avatar-initials').textContent = initials;
+
+            // تنسيق رقم الواتساب لكود مصر إذا لم يبدأ بـ 20 أو +
+            let waNumber = profileData.phone.replace(/\D/g, '');
+            if (waNumber.startsWith('01')) {
+                waNumber = '2' + waNumber;
+            }
+
+            document.getElementById('link-call').href = `tel:${profileData.phone}`;
+            document.getElementById('link-whatsapp').href = `https://wa.me/${waNumber}`;
+            document.getElementById('link-facebook').href = profileData.facebook || '#';
+            document.getElementById('link-instagram').href = profileData.instagram || '#';
+            document.getElementById('link-tiktok').href = profileData.tiktok || '#';
+            document.getElementById('link-youtube').href = profileData.youtube || '#';
+        }
+
+        // توليد QR Code للرابط الحالي
+        function generateQR() {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            const currentUrl = window.location.href;
+
+            qrInstance = new QRCode(qrContainer, {
+                text: currentUrl,
+                width: 170,
+                height: 170,
+                colorDark: "#0A0A0B",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // تحميل صورة الـ QR Code
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            const img = document.querySelector('#qrcode img');
+            let dataUrl = '';
+
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (!dataUrl) {
+                showToast('حدث خطأ أثناء تجهيز الـ QR Code');
+                return;
+            }
+
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `${profileData.brand || 'contact'}-QR.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('تم تحميل رمز الـ QR بنجاح');
+        }
+
+        // نسخ رابط الصفحة
+        function copyPageLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ رابط البطاقة');
+            } catch (err) {
+                showToast('تعذر نسخ الرابط تلقائياً');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // تحميل ملف جهة الاتصال vCard (.vcf)
+        function downloadVCard() {
+            let formattedPhone = profileData.phone.replace(/\s+/g, '');
+            const vcard = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                `FN:${profileData.name} (${profileData.brand})`,
+                `N:${profileData.name};;;;`,
+                `ORG:${profileData.brand}`,
+                `TEL;TYPE=CELL,VOICE:${formattedPhone}`,
+                `NOTE:${profileData.subtitle}`,
+                profileData.facebook ? `URL:${profileData.facebook}` : '',
+                'END:VCARD'
+            ].filter(Boolean).join('\r\n');
+
+            const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${profileData.brand || 'contact'}.vcf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تجهيز ملف جهة الاتصال للحفظ');
+        }
+
+        // فتح وإغلاق نافذة التعديل
+        function openEditModal() {
+            document.getElementById('input-brand').value = profileData.brand;
+            document.getElementById('input-name').value = profileData.name;
+            document.getElementById('input-subtitle').value = profileData.subtitle;
+            document.getElementById('input-phone').value = profileData.phone;
+            document.getElementById('input-facebook').value = profileData.facebook;
+            document.getElementById('input-instagram').value = profileData.instagram;
+            document.getElementById('input-tiktok').value = profileData.tiktok;
+            document.getElementById('input-youtube').value = profileData.youtube;
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        // حفظ التعديلات
+        function saveData(e) {
+            e.preventDefault();
+            profileData = {
+                brand: document.getElementById('input-brand').value.trim() || defaultData.brand,
+                name: document.getElementById('input-name').value.trim() || defaultData.name,
+                subtitle: document.getElementById('input-subtitle').value.trim(),
+                phone: document.getElementById('input-phone').value.trim() || defaultData.phone,
+                facebook: document.getElementById('input-facebook').value.trim(),
+                instagram: document.getElementById('input-instagram').value.trim(),
+                tiktok: document.getElementById('input-tiktok').value.trim(),
+                youtube: document.getElementById('input-youtube').value.trim()
+            };
+
+            try {
+                localStorage.setItem('abdelsamed_card_data', JSON.stringify(profileData));
+            } catch (err) {
+                console.error(err);
+            }
+
+            applyDataToUI();
+            closeEditModal();
+            showToast('تم حفظ البيانات بنجاح');
+        }
+
+        // استعادة الإعدادات الافتراضية
+        function resetDefaults() {
+            profileData = { ...defaultData };
+            localStorage.removeItem('abdelsamed_card_data');
+            applyDataToUI();
+            closeEditModal();
+            showToast('تمت استعادة البيانات الافتراضية');
+        }
+
+        // تشغيل الصفحة
+        window.onload = function() {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            loadProfile();
+            generateQR();
+        };
+    </script>
+</body>
+</html>
